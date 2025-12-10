@@ -2,7 +2,7 @@
 
 #include "Webserver.h"
 #include "StateManager.h"
-#include "Slackbot.h"
+#include "TeamsBot.h"
 #include "WifiControl.h"
 #include "LedControl.h"
 
@@ -47,7 +47,7 @@ void loop()
     }
 
     webserver.handleClient();
-    Slackbot::update();
+    TeamsBot::update();
   }
 
   LedControl::update();
