@@ -4,6 +4,7 @@
 #include "Webserver.h"
 #include "StateManager.h"
 #include "Storage.h"
+#include "TeamsBot.h"
 
 ESP8266WebServer Webserver::_server(LISTENING_PORT);
 
@@ -20,6 +21,7 @@ void Webserver::setup()
   _server.on("/monitor", monitor);
   _server.on("/status", status);
   _server.on("/fire", fire);
+  _server.on("/teams/webhook", teamsWebhook);
   _server.onNotFound(help);
 
   _server.begin();
@@ -119,6 +121,28 @@ bool Webserver::verifyPost()
 
   _server.send(405, "text/plain", "Method not allowed; GET / for help.\n\n");
   return false;
+}
+
+void Webserver::teamsWebhook()
+{
+  if (_server.method() != HTTP_POST)
+  {
+    _server.send(405, "text/plain", "Method not allowed\n");
+    return;
+  }
+
+  String body = _server.arg("plain");
+  
+  if (body.length() == 0)
+  {
+    _server.send(400, "text/plain", "Empty payload\n");
+    return;
+  }
+
+  Serial.println("[Webserver] Received Teams webhook");
+  TeamsBot::processWebhook(body.c_str());
+  
+  _server.send(200, "text/plain", "OK\n");
 }
 
 void Webserver::writeResponse(const char *path)

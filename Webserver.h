@@ -23,6 +23,7 @@ private:
     static void off();
     static void on();
     static void monitor();
+    static void teamsWebhook();
     static bool verifyPost();
 
     /**
